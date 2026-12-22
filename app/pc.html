@@ -2,6 +2,41 @@
 <html lang="zh-Hant-HK">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- zt-theme v1 -->
+<style id="zt-theme-css">/* zt-theme v1: light/dark toggle */
+.zt-theme-btn{position:fixed;left:14px;bottom:14px;z-index:2147483000;width:40px;height:40px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;padding:0;margin:0;cursor:pointer;border:1px solid #c9ced6;background:#ffffff;color:#3b4250;box-shadow:0 2px 10px rgba(0,0,0,.18);transition:transform .15s,background .2s}
+.zt-theme-btn:hover{transform:scale(1.08)}
+.zt-theme-btn:focus-visible{outline:3px solid #6ea0ff;outline-offset:2px}
+.zt-theme-btn svg{width:20px;height:20px;display:block}
+.zt-theme-btn[data-mode=dark]{background:#1d222b;color:#ffd166;border-color:#3a414d}
+.zt-theme-btn.zt-inline{position:static;box-shadow:none;flex:none}
+@media print{.zt-theme-btn{display:none!important}}
+</style><script>/* zt-theme v1 */
+(function(){var K='zebra-theme',B='system',d=document.documentElement;
+function get(){try{var v=localStorage.getItem(K);return (v==='dark'||v==='light')?v:null}catch(e){return null}}
+function sys(){try{return matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}catch(e){return 'light'}}
+function eff(){var t=d.getAttribute('data-theme');return (t==='dark'||t==='light')?t:(B==='system'?sys():B)}
+var MOON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>';
+var SUN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.2M12 19.8V22M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2 12h2.2M19.8 12H22M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"/></svg>';
+var btn=null,host=null,last=null;
+try{if(window.parent!==window&&window.parent.__ztTheme)host=window.parent.__ztTheme}catch(e){host=null}
+function want(){if(host){try{return host.eff()}catch(e){}}return get()||(B==='system'?null:B)}
+function frames(){var t=eff();try{var f=document.querySelectorAll('iframe');for(var i=0;i<f.length;i++){try{var w=f[i].contentWindow;if(w&&w.__ztTheme)w.__ztTheme.set(t)}catch(e){}}}catch(e){}}
+function sync(){var m=eff();if(m!==last){last=m;frames();try{window.dispatchEvent(new Event('resize'))}catch(e){}}
+if(!btn)return;btn.setAttribute('data-mode',m);btn.innerHTML=m==='dark'?SUN:MOON;var l=m==='dark'?'切換至淺色模式':'切換至深色模式';btn.title=l;btn.setAttribute('aria-label',l)}
+function enforce(){var w=want();if(w&&d.getAttribute('data-theme')!==w)d.setAttribute('data-theme',w);sync()}
+window.__ztTheme={eff:eff,set:function(t){if((t==='dark'||t==='light')&&d.getAttribute('data-theme')!==t)d.setAttribute('data-theme',t);sync()}};
+enforce();last=eff();
+try{new MutationObserver(function(){if(!host)enforce();else sync()}).observe(d,{attributes:true,attributeFilter:['data-theme']})}catch(e){}
+window.addEventListener('storage',function(e){if(e.key===K&&!host)enforce()});
+try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',function(){sync()})}catch(e){}
+function mount(){if(host||btn)return;btn=document.createElement('button');btn.type='button';btn.className='zt-theme-btn';
+var slot=document.getElementById('zt-slot');if(slot){btn.classList.add('zt-inline');slot.replaceWith(btn)}else document.body.appendChild(btn);
+btn.addEventListener('click',function(){var n=eff()==='dark'?'light':'dark';try{localStorage.setItem(K,n)}catch(e){}d.setAttribute('data-theme',n);sync()});last=null;sync()}
+if(document.body)mount();else document.addEventListener('DOMContentLoaded',mount);
+window.addEventListener('load',function(){frames()})})();
+</script>
+
 <title>HK PC Price Check</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -197,6 +232,28 @@ svg.spark circle { fill: var(--spark); }
 
 @media (max-width: 640px) { h1 { font-size: 1.3rem; } }
 /* PC Justification tab: form on the left, live text on the right; scoped so it cannot clash with the price check. */
+/* PC 申請準備 */
+.prep-in { display: grid; gap: 8px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 16px; }
+.prep-in .field { display: grid; gap: 4px; }
+.prep-in textarea { width: 100%; min-height: 150px; resize: vertical; border: 1px solid var(--line); background: var(--surface); border-radius: 6px; padding: 8px 10px; font: .86rem/1.5 var(--f-mono); }
+.prep-in .actions, .prep-end { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; }
+.prep-deal { display: grid; grid-template-columns: minmax(0, 2fr) repeat(4, minmax(0, 1fr)); gap: 10px 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 16px; }
+@media (max-width: 900px) { .prep-deal { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+.prep-deal .field, .prep-form .field { display: grid; gap: 4px; min-width: 0; }
+.prep-deal select, .prep-deal input, .prep-form input, .prep-t input, .prep-t .combo input { width: 100%; min-width: 0; border: 1px solid var(--line); background: var(--surface); border-radius: 6px; padding: 6px 8px; }
+.prep-deal .sub, .prep-form .sub { font-size: .8rem; color: var(--ink-3); }
+.prep-h { margin: 6px 0 -6px; font-family: var(--f-display); font-size: 1.05rem; }
+.prep-t input.ppn { width: 92px; text-align: right; font-variant-numeric: tabular-nums; }
+.prep-t input.ppn.big { width: 104px; font-weight: 600; }
+.prep-t .combo { display: flex; gap: 8px; max-width: 420px; }
+.prep-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+@media (max-width: 860px) { .prep-cols { grid-template-columns: minmax(0, 1fr); } }
+#view .card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; display: grid; gap: 10px; min-width: 0; }
+#view .card .outhead { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+#view .card .outhead .actions { display: flex; gap: 8px; }
+.prep-form .row2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
+.prep-pre { margin: 0; background: var(--sunk); border-radius: 8px; padding: 12px 14px; font: 13px/1.6 var(--f-mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+.prep-needs { margin: 0; padding: 10px 14px 10px 32px; background: var(--warn-bg); color: var(--warn-ink); border-radius: 8px; display: grid; gap: 4px; font-size: .9rem; }
 #justView { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
 #justView .jtop { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; }
 #justView .seg button[aria-selected="true"] { background: var(--accent); color: var(--accent-ink); }
@@ -348,6 +405,8 @@ svg.spark circle { fill: var(--spark); }
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="pc-engine.js"></script>
 <script src="pc-justification.js"></script>
+<script src="price-list.js"></script>
+<script src="pc-prep.js"></script>
 <script>
 (function () {
   'use strict';
@@ -480,6 +539,41 @@ svg.spark circle { fill: var(--spark); }
     limit: 300
   };
   S.partQ = S.part;
+
+  // ------------------------------------------------------------ VAD price (PC price x VAD margin incl. transport)
+  var VAD_DEFAULT = { hkEvmLo: 9, hkEvmHi: 10, hkAitLo: 12, hkAitHi: 15, tw: 15 };
+  S.vad = (function () { var d = JSON.parse(JSON.stringify(VAD_DEFAULT)), s = LS.get('zpc.vad.v1', null); if (s) for (var k in d) if (s[k] !== undefined && s[k] !== '' && !isNaN(+s[k])) d[k] = +s[k]; return d; })();
+  function saveVad() { LS.set('zpc.vad.v1', S.vad); }
+  // Region of the customer for this part: its last PC, else any PC, else the region picked.
+  function vadRegion(r) {
+    var x = r.last || (r.history && r.history[0]);
+    if (x && x.region) return x.region;
+    var a = S.acct && S.idx && S.idx.byAcct[S.acct];
+    if (a && a[0] && a[0].region) return a[0].region;
+    return S.region === 'all' ? 'Hong Kong' : S.region;
+  }
+  // {lo, hi, label, note} for a check-tab row, or {skip: reason}.
+  function vadFor(r) {
+    var base = r.suggested != null ? r.suggested : null;
+    if (base == null) return { skip: T('冇建議特價', 'No suggested price') };
+    var f = r.last && r.last.fulfil;
+    if (f && f !== 'Distributor Sales Out') return { skip: T('上次 PC 唔經 VAD（', 'Last PC not via a VAD (') + f + T('）', ')') };
+    var reg = vadRegion(r), bu = r.info ? r.info.bu : '', lo, hi, label;
+    if (reg === 'Taiwan') { lo = hi = S.vad.tw; label = 'TW'; }
+    else if (reg === 'Hong Kong') {
+      if (bu === 'AIT') { lo = S.vad.hkAitLo; hi = S.vad.hkAitHi; label = 'HK AIT'; }
+      else if (bu === 'EVM') { lo = S.vad.hkEvmLo; hi = S.vad.hkEvmHi; label = 'HK EVM'; }
+      else return { skip: T('唔知 BU', 'BU unknown') };
+    } else return { skip: T('冇呢個地區的 VAD 規則', 'No VAD rule for this region') };
+    var r2 = function (n) { return Math.round(n * 100) / 100; };
+    var m = function (p) { return (1 + p / 100).toFixed(2); };
+    return { lo: r2(base * (1 + lo / 100)), hi: r2(base * (1 + hi / 100)), label: label + ' ×' + m(lo) + (hi !== lo ? '–' + m(hi) : '') };
+  }
+  function vadHtml(r) {
+    var v = vadFor(r);
+    if (v.skip) return '<span class="faint">—</span><div class="sub">' + esc(v.skip) + '</div>';
+    return '<span class="big">' + usd(v.lo) + (v.hi !== v.lo ? ' – ' + usd(v.hi) : '') + '</span><div class="sub">' + esc(v.label) + '</div>';
+  }
 
   // ------------------------------------------------------------ file reading
   function readFile(file) {
@@ -632,7 +726,7 @@ svg.spark circle { fill: var(--spark); }
       n.innerHTML = T('呢份資料係舊版 app 載入的，冇地區欄。重新上載 PC list 就可以揀香港 / 台灣。', 'This data was loaded by an older version and has no region. Upload the PC list again to pick Hong Kong or Taiwan.');
     } else n.hidden = true;
   }
-  function TABS() { return [['check', T('加價檢查', 'Uplift check')], ['part', T('產品紀錄', 'By part')], ['cust', T('客戶紀錄', 'By customer')], ['just', 'PC Justification'], ['rules', T('加價規則', 'Uplift rules')]]; }
+  function TABS() { return [['prep', T('PC 申請準備', 'PC request prep')], ['check', T('加價檢查', 'Uplift check')], ['part', T('產品紀錄', 'By part')], ['cust', T('客戶紀錄', 'By customer')], ['just', 'PC Justification'], ['rules', T('加價規則', 'Uplift rules')]]; }
   function renderTabs() {
     // The justification tab works without a PC list, so the tabs always show.
     $('#tabs').innerHTML = TABS().map(function (t) {
@@ -644,6 +738,7 @@ svg.spark circle { fill: var(--spark); }
     jv.hidden = S.tab !== 'just';
     v.hidden = S.tab === 'just';
     if (S.tab === 'just') { renderPrefill(); return; }
+    if (S.tab === 'prep') { v.innerHTML = prepView(); return; }
     if (!S.idx) { v.innerHTML = startHtml(); return; }
     if (S.tab === 'part') v.innerHTML = partView();
     else if (S.tab === 'cust') v.innerHTML = custView();
@@ -772,8 +867,8 @@ svg.spark circle { fill: var(--spark); }
     var rows = res.map(function (r, i) { return checkRow(r, i); }).join('');
     html += T('<div class="tools"><button class="btn small" id="copyBtn">複製表格（貼去 Excel）</button></div>', '<div class="tools"><button class="btn small" id="copyBtn">Copy table (paste into Excel)</button></div>');
     html += T('<div class="tablebox"><table><thead><tr><th>產品</th><th>上次 PC</th><th class="num">上次特價</th><th class="num">再之前</th>', '<div class="tablebox"><table><thead><tr><th>Part</th><th>Last PC</th><th class="num">Last price</th><th class="num">Before that</th>') +
-      T('<th>判斷</th><th class="num">建議加幅</th><th class="num">建議特價</th><th class="num">最新牌價 / 標準淨價</th></tr></thead><tbody>', '<th>Decision</th><th class="num">Uplift</th><th class="num">Suggested price</th><th class="num">Latest list / standard net</th></tr></thead><tbody>') +
-      (rows || T('<tr><td colspan="8" class="empty">冇資料。</td></tr>', '<tr><td colspan="8" class="empty">No data.</td></tr>')) + '</tbody></table></div>';
+      T('<th>判斷</th><th class="num">建議加幅</th><th class="num">建議特價</th><th class="num">VAD 價（含運費）</th><th class="num">最新牌價 / 標準淨價</th></tr></thead><tbody>', '<th>Decision</th><th class="num">Uplift</th><th class="num">Suggested price</th><th class="num">VAD price (incl. freight)</th><th class="num">Latest list / standard net</th></tr></thead><tbody>') +
+      (rows || T('<tr><td colspan="9" class="empty">冇資料。</td></tr>', '<tr><td colspan="9" class="empty">No data.</td></tr>')) + '</tbody></table></div>';
     return html;
   }
   function catHtml(r) {
@@ -816,7 +911,7 @@ svg.spark circle { fill: var(--spark); }
       '<td>' + lastHtml + '</td>' +
       '<td class="num">' + (last ? '<span class="big">' + usd(last.unit) + T('</span><div class="sub">折扣 ', '</span><div class="sub">Discount ') + pctPlain(r.lastDisc) + '</div>' : '—') + '</td>' +
       '<td class="num">' + (prev ? usd(prev.unit) + '<div class="sub">' + fmtDs(prev.created) + ' · <span class="' + cls(r.lift) + '">' + pctS(r.lift) + '</span></div>' : '<span class="faint">—</span>') + '</td>' +
-      '<td>' + judge + '</td><td class="num">' + rateHtml(r) + '</td><td class="num">' + sug + '</td><td class="num">' + newList + '</td></tr>';
+      '<td>' + judge + '</td><td class="num">' + rateHtml(r) + '</td><td class="num">' + sug + '</td><td class="num">' + vadHtml(r) + '</td><td class="num">' + newList + '</td></tr>';
   }
 
   // ---- 產品紀錄
@@ -969,11 +1064,18 @@ svg.spark circle { fill: var(--spark); }
       '<label><span class="label">' + T('名稱', 'Name') + '</span><input type="text" id="aLabel" value="' + esc(ac.label) + '"></label>' +
       '<label><span class="label">' + T('由幾時起計', 'Measured since') + '</span><input type="date" id="aSince" value="' + esc(ac.since) + '"></label></div>' +
       '<div class="tablebox"><table><thead><tr><th>' + T('產品分類', 'Category') + '</th><th class="num">' + T('全年累計目標', 'Target for the year') + '</th></tr></thead><tbody>' + arows + '</tbody></table></div>';
+    var vi = function (k, lab) { return '<label><span class="label">' + lab + '</span><input type="number" step="0.1" data-vad="' + k + '" value="' + S.vad[k] + '"></label>'; };
+    var vad = '<div><h2>' + T('VAD 價（含運費）', 'VAD price (incl. freight)') + '</h2><ul class="small muted">' +
+      T('<li>VAD 價 = 建議特價 × (1 + VAD margin)，margin 已包運費。按客戶上次 PC 的地區同產品 BU（EVM / AIT）揀。</li>', '<li>VAD price = suggested price × (1 + VAD margin); the margin includes freight. Picked by the region of the customer\'s last PC and the part\'s BU (EVM / AIT).</li>') +
+      T('<li>香港：EVM +9% 至 +10%，AIT +12% 至 +15%（顯示範圍）。台灣：+15%（Zebra 核准 USD 成本 × 1.15）。</li>', '<li>Hong Kong: EVM +9% to +10%, AIT +12% to +15% (shown as a range). Taiwan: +15% (Zebra approved USD cost × 1.15).</li>') +
+      T('<li>只計經 VAD 出貨（Distributor Sales Out）的 PC；Direct to Partner 唔計。冇 PC 嘅香港生意，Chinetek / VSTECS 照用每季 DNP 價表。</li></ul></div>', '<li>Only PCs fulfilled through a VAD (Distributor Sales Out); Direct to Partner is left out. Hong Kong business without a PC follows the quarterly DNP lists of Chinetek / VSTECS.</li></ul></div>') +
+      '<div class="grid">' + vi('hkEvmLo', T('HK EVM 最低 %', 'HK EVM low %')) + vi('hkEvmHi', T('HK EVM 最高 %', 'HK EVM high %')) + vi('hkAitLo', T('HK AIT 最低 %', 'HK AIT low %')) + vi('hkAitHi', T('HK AIT 最高 %', 'HK AIT high %')) + vi('tw', T('TW %', 'TW %')) + '</div>' +
+      T('<div class="tools" style="justify-content:flex-start"><button class="btn" id="resetVad">還原 VAD 預設</button></div>', '<div class="tools" style="justify-content:flex-start"><button class="btn" id="resetVad">Reset VAD defaults</button></div>');
     var follow = '<div><h2>' + T('牌價變咗', 'When the list price changed') + '</h2>' +
       '<label class="chk" style="display:flex;gap:8px;align-items:center;margin-top:6px"><input type="checkbox" id="rFollow"' + (R.followDiscount !== false ? ' checked' : '') + '> ' +
-      T('最新牌價同上次 PC 唔同 → 唔跟舊特價，用新牌價 × 上次 total discount（下面所有規則唔再計）', 'Latest list price differs from the last PC → no rise on the old special price; new list price at the last total discount (no rule below applies)') +
+      T('最新牌價同上次 PC 唔同 → 唔跟舊特價，用新牌價 × 上次 total discount（下面所有加價規則唔再計）', 'Latest list price differs from the last PC → no rise on the old special price; new list price at the last total discount (no uplift rule below applies)') +
       '</label><div class="small muted">' + T('例如上次牌價 $1,150、特價 $640（折扣 44.3%），新牌價 $1,322.50 → 建議 $736。', 'For example last list $1,150 at $640 (44.3% off), new list $1,322.50 → $736.') + '</div></div>';
-    return '<section class="rules">' + follow + accum + notice +
+    return '<section class="rules">' + follow + vad + accum + notice +
       T('<div><h2>點計</h2><ul class="small muted">', '<div><h2>How it works</h2><ul class="small muted">') +
       T('<li>用客戶 + 產品最近一張已批的 PC（「上次 PC」）做基準，逐個加價日檢查：</li>', '<li>The baseline is the newest approved PC for the customer and part (the "last PC"). Each price increase date is checked against it:</li>') +
       T('<li><b>上次 PC 喺加價日之前</b> → 呢次加價未轉嫁，加該欄 %。</li>', '<li><b>Last PC before the increase date</b> → the increase is not passed on yet, so the % in that column is added.</li>') +
@@ -1103,6 +1205,339 @@ svg.spark circle { fill: var(--spark); }
     toast(T('已帶入 ', 'Filled ') + (mode === 'repeat' ? 'Repeat' : 'New') + T(' PC，請檢查一次先 Copy', ' PC. Check it before you copy.'));
   }
 
+  // ------------------------------------------------------------ PC 申請準備 (PC request prep)
+  // Paste an email → parts, qty, end customer → recommended price per part,
+  // SFDC justification and import CSV. Logic in pc-prep.js (window.PCPREP).
+  var PP = window.PCPREP;
+  var PREP_DEFAULT = function () {
+    return { email: '', parsed: null, acct: '', region: 'Hong Kong', reseller: '', vad: '', mode: 'auto', lines: [],
+      f: { contact: null, demand: null, product: null, competitor: null, other: null, distMargin: '5', resellerMargin: '15' } };
+  };
+  S.prep = (function () { var d = PREP_DEFAULT(), s = LS.get('zpc.prep.v1', null); if (s && typeof s === 'object') { for (var k in d) if (s[k] !== undefined) d[k] = s[k]; } return d; })();
+  function savePrep() { LS.set('zpc.prep.v1', S.prep); }
+
+  // Price list: the APAC USD list built in at build time; an upload later in this browser wins.
+  var PL = { rows: null, meta: null, idx: null };
+  (function () {
+    try { var el = document.getElementById('plEmbed'), j = el ? JSON.parse(el.textContent) : window.PC_PRICE_LIST; if (j && j.rows) { PL.rows = j.rows; PL.meta = j.meta; } } catch (e) { /* no built-in list */ }
+    IDB.get('pl').then(function (saved) {
+      if (saved && saved.rows && saved.rows.length && (!PL.meta || (saved.meta && saved.meta.date > PL.meta.date))) {
+        PL.rows = saved.rows; PL.meta = saved.meta; PL.idx = null;
+        if (S.tab === 'prep') renderView();
+      }
+    });
+  })();
+  function plIdx() { if (!PL.idx && PL.rows) PL.idx = PP.priceIndex(PL.rows); return PL.idx || {}; }
+  function prepIdx() {
+    if (!S.rows || !S.rows.length) return null;
+    if (S._prepRows !== S.rows) { S._prepRows = S.rows; S._prepIdx = E.buildIndex(S.rows, S.rows); }
+    return S._prepIdx;
+  }
+  function daysOld(d) { var t = d ? new Date(d) : null; return t && !isNaN(t) ? Math.floor((Date.now() - t.getTime()) / 864e5) : null; }
+  function n2(n) { return n == null || isNaN(n) ? '—' : (+n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+  function todayIso() { var d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+
+  function prepAnalyse() {
+    var idx = prepIdx(), p = S.prep;
+    var r = PP.parseEmail(p.email, { idx: idx, pl: plIdx() });
+    p.parsed = { acct: r.acct, models: r.models, unknown: r.unknown, competitor: r.competitor, euLabel: r.euLabel || '', at: Date.now() };
+    p.lines = r.lines.map(function (l) { return { part: l.part, qty: l.qty, target: l.target, override: '', dnp: '' }; });
+    p.acct = r.acct.length ? r.acct[0].key : '';
+    if (r.region) p.region = r.region;
+    else if (p.acct && idx && idx.byAcct[p.acct]) p.region = idx.byAcct[p.acct][0].region || p.region;
+    p.reseller = r.reseller || '';
+    p.vad = r.vad || '';
+    p.mode = 'auto';
+    p.f = PREP_DEFAULT().f;
+    if (r.competitor) p.f.competitor = r.competitor;
+    savePrep();
+    renderView();
+    toast(T('搵到 ', 'Found ') + p.lines.length + T(' 個料號', ' parts') + (p.acct ? '' : T('，未認到客戶', '; no customer matched')));
+  }
+
+  // Everything the outputs need, worked out from S.prep.
+  function prepCompute() {
+    var p = S.prep, idx = prepIdx(), pl = plIdx();
+    if (!idx) return null;
+    var acct = p.acct ? idx.accounts.filter(function (a) { return a.key === p.acct; })[0] : null;
+    var priced = p.lines.filter(function (l) { return l.part; }).map(function (l) {
+      return PP.priceLine(l, { E: E, idx: idx, pl: pl, rules: S.rules, acctKey: p.acct, region: p.region });
+    });
+    var allRepeat = priced.length && priced.every(function (o) { return o.repeat; });
+    var someRepeat = priced.some(function (o) { return o.repeat; });
+    var mode = p.mode === 'auto' ? (allRepeat ? 'repeat' : 'new') : p.mode;
+    var lp = p.acct ? E.lastPcFor(idx, p.acct, priced.map(function (o) { return o.part; }), S.rules) : null;
+    var jf = lp && lp.just ? lp.just.fields : {};
+    // Previous Repeat PC#: each PC with the parts it covers.
+    var byPc = {}, order = [];
+    priced.forEach(function (o) { if (!o.repeat) return; var k = o.repeat.pc; if (!byPc[k]) { byPc[k] = []; order.push(k); } var m = PP.modelName(o); if (byPc[k].indexOf(m) < 0) byPc[k].push(m); });
+    var prevPc = order.length === 1 ? order[0] : order.map(function (k) { return k + ' (' + byPc[k].join(', ') + ')'; }).join('; ');
+    var comp = PP.competitor(priced, window.PCJ);
+    var auto = {
+      contact: jf.contact || '',
+      demand: jf.demand || '',
+      product: PP.productText(priced),
+      competitor: comp.text,
+      other: 'Nil'
+    };
+    var f = {};
+    ['contact', 'demand', 'product', 'competitor', 'other'].forEach(function (k) { f[k] = p.f[k] != null ? p.f[k] : auto[k]; });
+    var bundle = priced.some(function (o) { return o.svc; });
+    var text = PP.justification({ mode: mode, previousPc: prevPc, contact: f.contact, demand: f.demand, product: f.product, competitor: f.competitor,
+      bundle: bundle, distMargin: p.f.distMargin, resellerMargin: p.f.resellerMargin, otherComments: f.other, attachment: 'Nil' });
+    var total = priced.reduce(function (m, o) { return m + (o.price != null && o.qty ? o.price * o.qty : 0); }, 0);
+    return { idx: idx, acct: acct, priced: priced, mode: mode, allRepeat: allRepeat, someRepeat: someRepeat, lp: lp, jf: jf, auto: auto, f: f,
+      comp: comp, bundle: bundle, text: text, csv: PP.csv(priced), total: total, prevPc: prevPc };
+  }
+
+  function prepStatusTag(o) {
+    if (!o.status) return T('<span class="tag warn">價目表冇</span>', '<span class="tag warn">Not in price list</span>');
+    var c = /Pending/i.test(o.status) ? 'warn' : /End of Sale/i.test(o.status) ? 'bad' : 'good';
+    return '<span class="tag ' + c + '">' + esc(o.status) + '</span>' + (o.pl && o.pl.dg ? '<span class="tag">' + esc(o.pl.dg) + '</span>' : '');
+  }
+  function anchorText(o, plain) {
+    var a = o.anchor;
+    if (!a) return plain ? T('無', 'None') : '<span class="faint">' + T('冇 PC 參考', 'No PC to anchor on') + '</span>';
+    var who = o.kind === 'same' ? T('同客', 'same customer') : esc(a.account);
+    var s = a.pc + ' ' + (o.kind === 'same' ? '' : (plain ? a.account : who) + ' ') + (o.kind === 'similar' ? a.part + ' ' : '') + n2(a.unit) + T('（', ' (') + E.iso(a.created) + T('）', ')');
+    if (plain) return s + (o.kind === 'similar' ? T('，相近料號（推論）', ', similar part (inferred)') : '');
+    return '<span class="mono">' + esc(a.pc) + '</span> ' + (o.kind === 'same' ? '' : esc(a.account) + ' ') + (o.kind === 'similar' ? '<span class="mono">' + esc(a.part) + '</span> ' : '') +
+      '<b>' + n2(a.unit) + '</b><div class="sub">' + fmtDs(a.created) + (o.kind === 'similar' ? T(' · 相近料號（推論）', ' · similar part (inferred)') : o.kind === 'other' ? T(' · 其他客戶同料號', ' · same part, other customer') : '') + '</div>';
+  }
+  function reasonText(o) {
+    if (o.rule === 'manual') return T('人手輸入', 'Entered by hand') + (o.auto != null ? T('（自動建議 ', ' (suggested ') + n2(o.auto) + T('）', ')') : '');
+    if (!o.anchor) return T('冇任何已批 PC 可參考，請人手填價', 'No approved PC to anchor on; enter a price');
+    if (o.rule === 'svc') return T('服務／軟件不加價，沿用上次 PC 價', 'Service / software: no uplift, keep the last PC price');
+    var steps = o.res && o.res.steps.length ? o.res.steps.map(function (x) { return stepText(x, true); }).join(T('；', '; ')) : '';
+    if (o.rule === 'hold') return T('冇加價規則，沿用上次 PC 價', 'No uplift rule; keep the last PC price') + (steps ? T('（', ' (') + steps + T('）', ')') : '');
+    if (o.rule === 'discount' && o.res) return (o.rate > 0 ? '+' + o.rate + '% · ' : '') + T('牌價變咗：新牌價 × 上次 total discount ', 'List price changed: new list price at the last total discount of ') + pctPlain(o.res.keepDisc) + ruleNote(o.res);
+    return (o.rate > 0 ? '+' + o.rate + '% · ' : '') + (steps || (o.rule === 'list' ? T('冇規則，按牌價變動', 'No rule; list price change') : T('RP 加幅', 'RP uplift')));
+  }
+
+  function prepNeeds(c) {
+    var p = S.prep, out = [];
+    if (!p.acct) out.push(p.parsed && p.parsed.euLabel ? T('Email 寫 end user「', 'The email names the end user "') + esc(p.parsed.euLabel) + T('」，PC list 搵唔到（新客？），請喺上面揀或確認', '" but the PC list has no match (new customer?). Pick one above or confirm') : T('未認到 end customer，請喺上面揀', 'No end customer matched; pick one above'));
+    if (!p.vad) out.push(T('VAD 未知（', 'VAD unknown (') + (c.lp && c.lp.last && c.lp.last.distributor ? T('上次經 ', 'last PC via ') + esc(c.lp.last.distributor) + T('，推論', ', inferred') : 'TBC') + T('）', ')'));
+    if (!c.priced.length) out.push(T('Email 入面搵唔到料號', 'No part numbers found in the email'));
+    if (p.parsed && p.parsed.models.length) out.push(T('Email 有型號未有料號：', 'Models without a part number: ') + esc(p.parsed.models.join(', ')) + T('，請提供 P/N', '. Ask for the P/N'));
+    if (p.parsed && p.parsed.unknown.length) out.push(T('以下編號唔喺價目表或 PC list：', 'Not in the price list or PC list: ') + esc(p.parsed.unknown.join(', ')));
+    c.priced.forEach(function (o) {
+      var pn = '<span class="mono">' + esc(o.part) + '</span>';
+      if (o.flags.indexOf('noQty') >= 0) out.push(pn + T(' 數量未知', ': quantity missing'));
+      if (o.flags.indexOf('noPrice') >= 0) out.push(pn + T(' 冇 PC 可參考，請人手填建議價', ': no PC to anchor on; enter the price by hand'));
+      if (o.flags.indexOf('similar') >= 0 && o.rule !== 'manual') out.push(pn + T(' 用相近料號 ', ': priced from similar part ') + '<span class="mono">' + esc(o.anchor.part) + '</span>' + T('（', ' (') + esc(o.anchor.account) + T('）定價，屬推論，請確認', '), inferred; please confirm'));
+      if (o.flags.indexOf('eol') >= 0) out.push(pn + T(' 已 End of Sale，請搵替代型號', ' is End of Sale; find the replacement'));
+      if (o.flags.indexOf('pendingEol') >= 0) out.push(pn + T(' Pending End of Sale', ' is Pending End of Sale') + (o.pl && o.pl.eol ? T('（', ' (') + esc(o.pl.eol) + T('）', ')') : '') + T('，考慮替代型號', '; consider the replacement'));
+      if (o.flags.indexOf('aboveStd') >= 0) out.push(pn + T(' 建議價 ≥ 標準淨價，可能唔使做 PC', ': suggested price is at or above standard net; a PC may not be needed'));
+      if (o.flags.indexOf('belowDnp') >= 0) out.push(pn + T(' 建議價低過 DNP，要有充分理由', ': price is below DNP; needs a strong reason'));
+      if (o.target && o.price != null) out.push(pn + T(' Email 目標價 ', ': target price in the email ') + o.target.cur + ' ' + n2(o.target.value) + T('，建議價 USD ', ', recommended USD ') + n2(o.price));
+    });
+    if (c.someRepeat && !c.allRepeat && S.prep.mode === 'auto') out.push(T('部分料號之前申請過、部分未申請過，按規則用 NEW；如要 REPEAT 請喺上面改', 'Some parts were on an earlier PC and some were not, so NEW is used; switch to REPEAT above if needed'));
+    if (!c.f.contact) out.push(T('Customer Contact 未有，justification 寫咗 [TBC]', 'No customer contact; the justification says [TBC]'));
+    if (!c.f.demand) out.push(T('Customer Demand 未有，justification 寫咗 [TBC]', 'No customer demand; the justification says [TBC]'));
+    if (!c.f.competitor) out.push(T('Competitor 未有對照（', 'No competitor match (') + esc(c.comp.missing.join(', ')) + T('），請上網搵 Honeywell 同級型號', '). Search the web for a comparable Honeywell model'));
+    var po = daysOld(S.meta && S.meta.loadedAt);
+    if (po != null && po > 30) out.push(T('PC list 已經 ', 'The PC list is ') + po + T(' 日冇更新，請上載最新版', ' days old; upload the latest one'));
+    var lo = daysOld(PL.meta && PL.meta.date);
+    if (lo != null && lo > 30) out.push(T('價目表已經 ', 'The price list is ') + lo + T(' 日冇更新', ' days old'));
+    if (!c.priced.some(function (o) { return o.dnp; })) out.push(T('App 冇 DNP 資料；如有 VAD Approved DNP，可以填入 DNP 欄核對', 'The app has no DNP data; enter the VAD approved DNP in the DNP column to check'));
+    return out;
+  }
+
+  function prepMarkdown(c) {
+    var p = S.prep, a = c.acct, name = a ? a.name : (p.parsed && p.parsed.euLabel) || '[客戶 TBC]';
+    var L = [];
+    L.push('# PC 申請 – ' + name);
+    L.push('準備日期：' + todayIso() + ' ｜ Reseller：' + (p.reseller || '[TBC]') + ' ｜ 地區：' + (p.region === 'Taiwan' ? 'TW' : 'HK') + ' ｜ VAD：' + (p.vad || '[TBC]'));
+    L.push('內部定價資料，不可外傳。', '', '## 1. 摘要');
+    L.push('| Part | 描述 | Qty | List USD | 上次 PC（同客） | DNP | 建議 PC | 折扣 | 狀態 |', '|---|---|---|---|---|---|---|---|---|');
+    c.priced.forEach(function (o) {
+      L.push('| ' + o.part + ' | ' + PP.modelName(o) + ' | ' + (o.qty == null ? '[TBC]' : o.qty) + ' | ' + n2(o.list) + ' | ' + (o.repeat ? n2(o.repeat.unit) + '（' + o.repeat.pc + '，' + E.iso(o.repeat.created) + '）' : '無') +
+        ' | ' + (o.dnp ? n2(+o.dnp) : '—') + ' | **' + n2(o.price) + '** | ' + (o.disc == null ? '—' : (o.disc * 100).toFixed(1) + '%') + ' | ' + (o.status || '價目表冇') + (o.pl && o.pl.dg ? '（' + o.pl.dg + '）' : '') + ' |');
+    });
+    L.push('', '合計 USD ' + n2(c.total) + '。', '', '## 2. SFDC Justification（' + (c.mode === 'repeat' ? 'REPEAT' : 'NEW') + '）', '```', c.text, '```', '', '## 3. 計價');
+    L.push('| Part | Qty | List USD | Anchor | 加幅 | NetPrice USD | 折扣 | 理由 |', '|---|---|---|---|---|---|---|---|');
+    c.priced.forEach(function (o) {
+      L.push('| ' + o.part + ' | ' + (o.qty == null ? '' : o.qty) + ' | ' + n2(o.list) + ' | ' + anchorText(o, true) + ' | ' + (o.rate == null ? '—' : '+' + o.rate + '%') + ' | ' + n2(o.price) + ' | ' +
+        (o.disc == null ? '—' : (o.disc * 100).toFixed(1) + '%') + ' | ' + reasonText(o).replace(/\|/g, '/') + ' |');
+    });
+    L.push('', '## 4. 需要你確認');
+    prepNeeds(c).forEach(function (x) { L.push('- ' + x.replace(/<[^>]+>/g, '')); });
+    L.push('', '## 5. 資料來源');
+    L.push('- ' + ((S.meta && S.meta.name) || 'PC list') + '（載入 ' + (S.meta && S.meta.loadedAt ? String(S.meta.loadedAt).slice(0, 10) : '—') + '，最新 PC ' + (c.idx.to ? E.iso(c.idx.to) : '—') + '）');
+    L.push('- ' + ((PL.meta && PL.meta.name) || '價目表：未有') + (PL.meta && PL.meta.date ? '（' + PL.meta.date + '）' : ''));
+    L.push('- HK PC Price Check 加價規則（「加價規則」分頁，' + todayIso() + '）');
+    L.push('- Import CSV：' + prepFileBase(c) + '.csv');
+    return L.join('\n') + '\n';
+  }
+  function prepFileBase(c) {
+    var nm = c.acct ? c.acct.name : (S.prep.parsed && S.prep.parsed.euLabel) || 'PC';
+    return nm.replace(/\(.*?\)/g, '').replace(/\b(limited|ltd|company|co)\b\.?/gi, '').trim().replace(/[^A-Za-z0-9]+/g, '_').replace(/^_|_$/g, '').slice(0, 40) + '_' + todayIso();
+  }
+
+  function prepView() {
+    var p = S.prep, idx = prepIdx();
+    var plInfo = PL.meta ? esc(PL.meta.name) + ' · ' + esc(PL.meta.date) + ' · ' + (PL.rows ? PL.rows.length.toLocaleString() : 0) + T(' 個料號', ' parts') : T('未有價目表', 'No price list');
+    var html = '<section class="prep-in">' +
+      T('<div class="field"><label class="label" for="ppEmail">貼上客戶 / Reseller / VAD 的 email</label>', '<div class="field"><label class="label" for="ppEmail">Paste the customer / reseller / VAD email</label>') +
+      '<textarea id="ppEmail" placeholder="' + T('例：End user: ABC Logistics HK&#10;ZQ63-RAXAA06-00  5 units&#10;P1050667-019 x 5', 'e.g. End user: ABC Logistics HK&#10;ZQ63-RAXAA06-00  5 units&#10;P1050667-019 x 5') + '">' + esc(p.email) + '</textarea></div>' +
+      '<div class="actions"><button class="btn primary" id="ppGo">' + T('分析 email', 'Read email') + '</button><button class="btn" id="ppClear">' + T('清空', 'Clear') + '</button>' +
+      '<span class="small faint">' + T('價目表：', 'Price list: ') + plInfo + '</span><button class="btn small" id="ppPlBtn">' + T('上載新價目表', 'Upload price list') + '</button>' +
+      '<input type="file" id="ppPlFile" accept=".xls,.htm,.html,text/html,application/vnd.ms-excel" hidden></div></section>';
+    if (!idx) return html + startHtml();
+    if (!p.parsed && !p.lines.length) return html + '<div class="empty">' + T('貼 email 再撳「分析 email」。會搵出料號、數量、客戶，再按加價規則計建議價、寫 justification 同 import CSV。', 'Paste an email and press Read email. The app finds the parts, quantities and customer, prices each part with the uplift rules, and writes the justification and import CSV.') + '</div>';
+    var c = prepCompute();
+
+    // deal
+    var cands = p.parsed && p.parsed.acct || [], seen = {};
+    var opts = '<option value="">' + T('— 揀 end customer —', '— Pick the end customer —') + '</option>';
+    if (cands.length) opts += '<optgroup label="' + T('Email 入面認到', 'Found in the email') + '">' + cands.map(function (a) { seen[a.key] = 1; return '<option value="' + esc(a.key) + '"' + (a.key === p.acct ? ' selected' : '') + '>' + esc(a.name) + ' (' + esc(a.key) + ')</option>'; }).join('') + '</optgroup>';
+    var inReg = idx.accounts.filter(function (a) { var r = idx.byAcct[a.key]; return !seen[a.key] && r && r[0].region === p.region; }).sort(function (x, y) { return x.name.localeCompare(y.name, 'en', { sensitivity: 'base' }); });
+    opts += '<optgroup label="' + T('全部客戶（', 'All customers (') + esc(REGION_ZH()[p.region] || p.region) + ')">' + inReg.map(function (a) { return '<option value="' + esc(a.key) + '"' + (a.key === p.acct ? ' selected' : '') + '>' + esc(a.name) + ' (' + esc(a.no || a.key) + ')</option>'; }).join('') + '</optgroup>';
+    html += '<section class="prep-deal">' +
+      '<label class="field"><span class="label">End customer</span><select data-pp="acct">' + opts + '</select>' +
+        (c.lp && c.lp.last ? '<span class="sub">' + T('上次 PC ', 'Last PC ') + esc(c.lp.last.pc) + ' · ' + fmtDs(c.lp.last.created) + ' · ' + esc(c.lp.last.reseller || '') + ' / ' + esc(c.lp.last.distributor || '') + '</span>' : (p.parsed && p.parsed.euLabel && !p.acct ? '<span class="sub">' + T('Email 寫：', 'Email says: ') + esc(p.parsed.euLabel) + '</span>' : '')) + '</label>' +
+      '<label class="field"><span class="label">' + T('地區', 'Region') + '</span><select data-pp="region"><option value="Hong Kong"' + (p.region === 'Hong Kong' ? ' selected' : '') + '>HK</option><option value="Taiwan"' + (p.region === 'Taiwan' ? ' selected' : '') + '>TW</option></select></label>' +
+      '<label class="field"><span class="label">Reseller</span><input data-pp="reseller" value="' + esc(p.reseller) + '" placeholder="[TBC]"></label>' +
+      '<label class="field"><span class="label">VAD</span><input data-pp="vad" value="' + esc(p.vad) + '" placeholder="' + esc(c.lp && c.lp.last && c.lp.last.distributor ? c.lp.last.distributor : '[TBC]') + '"></label>' +
+      '<label class="field"><span class="label">' + T('PC 類型', 'PC type') + '</span><select data-pp="mode"><option value="auto"' + (p.mode === 'auto' ? ' selected' : '') + '>' + T('自動（', 'Auto (') + (c.allRepeat ? 'REPEAT' : 'NEW') + ')</option><option value="new"' + (p.mode === 'new' ? ' selected' : '') + '>NEW</option><option value="repeat"' + (p.mode === 'repeat' ? ' selected' : '') + '>REPEAT</option></select></label>' +
+      '</section>';
+
+    // 1. summary (editable)
+    html += '<h3 class="prep-h">' + T('1. 摘要', '1. Summary') + '</h3><div class="tablebox"><table class="prep-t"><thead><tr><th>Part</th><th class="num">Qty</th><th class="num">List USD</th><th>' + T('上次 PC（同客）', 'Last PC (same customer)') + '</th><th class="num">DNP</th><th class="num">' + T('建議 PC', 'Recommended PC') + '</th><th class="num">' + T('折扣', 'Disc.') + '</th><th>' + T('狀態', 'Status') + '</th><th></th></tr></thead><tbody>' +
+      c.priced.map(function (o, i) {
+        var l = p.lines.filter(function (x) { return x.part; })[i];
+        return '<tr><td><div class="pn mono">' + esc(o.part) + '</div><div class="sub">' + esc(PP.modelName(o)) + (o.svc ? T(' · 服務', ' · service') : '') + '</div></td>' +
+          '<td class="num"><input class="ppn" data-ppl="qty|' + i + '" value="' + esc(o.qty == null ? '' : o.qty) + '" inputmode="numeric" placeholder="?"></td>' +
+          '<td class="num">' + n2(o.list) + (o.listSrc === 'pc' ? '<div class="sub">' + T('PC list 牌價', 'PC list price') + '</div>' : '') + '</td>' +
+          '<td>' + (o.repeat ? '<b>' + n2(o.repeat.unit) + '</b><div class="sub"><span class="mono">' + esc(o.repeat.pc) + '</span> · ' + fmtDs(o.repeat.created) + '</div>' : '<span class="faint">' + T('無（新料號）', 'None (new part)') + '</span>') + '</td>' +
+          '<td class="num"><input class="ppn" data-ppl="dnp|' + i + '" value="' + esc(l.dnp || '') + '" inputmode="decimal" placeholder="—"></td>' +
+          '<td class="num"><input class="ppn big" data-ppl="override|' + i + '" value="' + esc(l.override || '') + '" inputmode="decimal" placeholder="' + esc(o.rule === 'manual' ? (o.auto != null ? n2(o.auto) : '') : o.price != null ? o.price.toFixed(2) : T('填價', 'price')) + '">' +
+            '<div class="sub">' + (o.rule === 'manual' ? T('人手', 'manual') : o.price != null ? T('自動', 'auto') : '') + '</div></td>' +
+          '<td class="num">' + (o.disc == null ? '—' : (o.disc * 100).toFixed(1) + '%') + '</td>' +
+          '<td>' + prepStatusTag(o) + o.flags.filter(function (f) { return f === 'similar' || f === 'aboveStd' || f === 'belowDnp'; }).map(function (f) { return '<span class="tag warn">' + { similar: T('相近料號', 'similar part'), aboveStd: T('≥ 標準淨價', '≥ standard net'), belowDnp: T('< DNP', '< DNP') }[f] + '</span>'; }).join('') + '</td>' +
+          '<td><button class="btn small" data-ppdel="' + i + '" aria-label="' + T('刪除', 'Remove') + '">✕</button></td></tr>';
+      }).join('') +
+      '<tr><td colspan="9"><div class="combo"><input id="ppAdd" placeholder="' + T('加料號（Enter）', 'Add a part (Enter)') + '" autocomplete="off"><button class="btn small" id="ppAddBtn">' + T('加入', 'Add') + '</button></div></td></tr>' +
+      '</tbody></table></div><div class="small muted">' + T('合計 USD ', 'Total USD ') + '<b>' + n2(c.total) + '</b>' + T('。建議 PC 欄留空 = 用自動建議價；填數字就會覆蓋。', '. Leave Recommended PC blank to use the suggestion; type a number to override.') + '</div>';
+
+    // 2. justification
+    var fld = function (k, label, ph) {
+      var v = c.f[k], isAuto = p.f[k] == null;
+      return '<label class="field"><span class="label">' + label + (isAuto ? '' : ' <button class="btn small" data-ppreset="' + k + '">' + T('還原自動', 'Reset') + '</button>') + '</span><input data-ppf="' + k + '" value="' + esc(v) + '" placeholder="' + esc(ph || '[TBC]') + '"></label>';
+    };
+    html += '<h3 class="prep-h">' + T('2. SFDC Justification（', '2. SFDC justification (') + (c.mode === 'repeat' ? 'REPEAT' : 'NEW') + ')</h3><div class="prep-cols"><div class="card prep-form">' +
+      fld('contact', 'Customer Contact Information', c.lp && c.lp.just ? '' : '[TBC]') +
+      (c.lp && c.lp.just && p.f.contact == null && c.f.contact ? '<div class="sub">' + T('取自 PC ', 'From PC ') + esc(c.lp.just.pc) + ' · ' + fmtDs(c.lp.just.created) + '</div>' : '') +
+      fld('demand', 'Customer Demand', 'Warehouse Management / Inventory Management …') +
+      fld('product', 'Zebra Product & Solution') +
+      fld('competitor', 'Competitor & Model') +
+      '<div class="row2"><label class="field"><span class="label">Distributor Margin %</span><input data-ppm="distMargin" value="' + esc(p.f.distMargin) + '"></label><label class="field"><span class="label">Reseller Margin %</span><input data-ppm="resellerMargin" value="' + esc(p.f.resellerMargin) + '"></label></div>' +
+      fld('other', 'Other Comments & Update', 'Nil') +
+      '<div class="sub">Bundle Service: ' + (c.bundle ? T('Yes（有服務料號）', 'Yes (service parts on the PC)') : 'No') + (c.mode === 'repeat' ? ' · Previous Repeat PC#: ' + esc(c.prevPc || '—') : '') + '</div>' +
+      '</div><div class="card"><div class="outhead"><span class="label">' + T('貼入 SFDC', 'Paste into SFDC') + '</span><button class="btn primary small" data-ppcopy="just">Copy</button></div><pre class="prep-pre">' + esc(c.text) + '</pre></div></div>';
+
+    // 3. calculation
+    html += '<h3 class="prep-h">' + T('3. 計價', '3. Price calculation') + '</h3><div class="tablebox"><table><thead><tr><th>Part</th><th class="num">Qty</th><th class="num">List USD</th><th>Anchor</th><th class="num">' + T('加幅', 'Uplift') + '</th><th class="num">NetPrice USD</th><th class="num">' + T('折扣', 'Disc.') + '</th><th>' + T('理由', 'Reasoning') + '</th></tr></thead><tbody>' +
+      c.priced.map(function (o) {
+        return '<tr><td class="mono">' + esc(o.part) + '</td><td class="num">' + esc(o.qty == null ? '' : o.qty) + '</td><td class="num">' + n2(o.list) + '</td><td>' + anchorText(o) + '</td><td class="num">' + (o.rate == null ? '—' : '+' + o.rate + '%') + '</td><td class="num"><b>' + n2(o.price) + '</b></td><td class="num">' + (o.disc == null ? '—' : (o.disc * 100).toFixed(1) + '%') + '</td><td class="small">' + esc(reasonText(o)) + '</td></tr>';
+      }).join('') + '</tbody></table></div>';
+
+    // 4. CSV
+    html += '<h3 class="prep-h">' + T('4. SFDC Import CSV', '4. SFDC import CSV') + '</h3><div class="card"><div class="outhead"><span class="mono small">' + esc(prepFileBase(c)) + '.csv</span><span class="actions"><button class="btn small" data-ppcopy="csv">Copy</button><button class="btn primary small" data-ppdl="csv">' + T('下載 CSV', 'Download CSV') + '</button></span></div><pre class="prep-pre">' + esc(c.csv.replace(/\r/g, '')) + '</pre></div>';
+
+    // 5. needs
+    var needs = prepNeeds(c);
+    html += '<h3 class="prep-h">' + T('5. 需要你確認', '5. Need from you') + '</h3>' + (needs.length ? '<ul class="prep-needs">' + needs.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>' : '<div class="small muted">' + T('冇。', 'Nothing.') + '</div>');
+    html += '<div class="actions prep-end"><button class="btn" data-ppcopy="md">' + T('複製全份（Markdown）', 'Copy everything (Markdown)') + '</button><button class="btn" data-ppdl="md">' + T('下載 .md', 'Download .md') + '</button>' +
+      '<span class="small faint">' + T('內部定價資料，不可外傳。', 'Internal pricing. Do not share outside Zebra.') + '</span></div>';
+    return html;
+  }
+
+  function copyText(s, msg) {
+    var done = function () { toast(msg || T('已複製', 'Copied')); };
+    var fallback = function () { var ta = document.createElement('textarea'); ta.value = s; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); done(); } catch (e) { toast(T('瀏覽器唔俾複製', 'The browser blocked copying')); } ta.remove(); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(s).then(done, fallback); else fallback();
+  }
+  // Online (claude.ai artifact): the viewer saves through the downloads capability.
+  // Offline file: a plain blob link works.
+  var DL = null;
+  if (window.claude && window.claude.use) window.claude.use('downloads').then(function (d) { DL = d; }, function () {});
+  function download(name, text, type) {
+    if (DL) {
+      DL.save({ filename: name, data: text }).then(function () { toast(T('已下載 ', 'Saved ') + name); }, function (e) {
+        var c = e && e.code;
+        if (c === 'declined') return;
+        if (c === 'rate_limited') return toast(T('稍等再試', 'Wait a moment and try again'));
+        toast(T('呢度唔可以下載，請用 Copy', 'Saving is not available here; use Copy'), 5000);
+      });
+      return;
+    }
+    if (window.claude && window.claude.use) { toast(T('呢度唔可以下載，請用 Copy', 'Saving is not available here; use Copy'), 5000); return; }
+    var b = new Blob([text], { type: type }), a = document.createElement('a');
+    a.href = URL.createObjectURL(b); a.download = name; document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  }
+  function prepAddPart(v) {
+    var parts = E.parsePartList(v);
+    parts.forEach(function (pn) { if (!S.prep.lines.some(function (l) { return l.part === pn; })) S.prep.lines.push({ part: pn, qty: null, target: null, override: '', dnp: '' }); });
+    if (!S.prep.parsed) S.prep.parsed = { acct: [], models: [], unknown: [], competitor: '', euLabel: '', at: Date.now() };
+    savePrep(); renderView();
+    var el = document.getElementById('ppAdd'); if (el) el.focus();
+  }
+
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest('button');
+    if (!t || S.tab !== 'prep') return;
+    if (t.id === 'ppGo') { var ta = document.getElementById('ppEmail'); S.prep.email = ta ? ta.value : S.prep.email; return prepAnalyse(); }
+    if (t.id === 'ppClear') { S.prep = PREP_DEFAULT(); savePrep(); return renderView(); }
+    if (t.id === 'ppPlBtn') return document.getElementById('ppPlFile').click();
+    if (t.id === 'ppAddBtn') return prepAddPart(document.getElementById('ppAdd').value);
+    if (t.dataset.ppdel != null) { var live = S.prep.lines.filter(function (l) { return l.part; }); var rm = live[+t.dataset.ppdel]; S.prep.lines = S.prep.lines.filter(function (l) { return l !== rm; }); savePrep(); return renderView(); }
+    if (t.dataset.ppreset) { S.prep.f[t.dataset.ppreset] = null; savePrep(); return renderView(); }
+    var c;
+    if (t.dataset.ppcopy) { c = prepCompute(); if (!c) return; return copyText(t.dataset.ppcopy === 'just' ? c.text : t.dataset.ppcopy === 'csv' ? c.csv : prepMarkdown(c)); }
+    if (t.dataset.ppdl) { c = prepCompute(); if (!c) return; return t.dataset.ppdl === 'csv' ? download(prepFileBase(c) + '.csv', c.csv, 'text/csv') : download(prepFileBase(c) + '.md', prepMarkdown(c), 'text/markdown'); }
+  });
+  document.addEventListener('change', function (e) {
+    var t = e.target;
+    if (S.tab !== 'prep') return;
+    if (t.id === 'ppEmail') { S.prep.email = t.value; return savePrep(); }
+    if (t.id === 'ppPlFile') {
+      var f = t.files && t.files[0]; t.value = '';
+      if (!f) return;
+      toast(T('讀緊價目表…', 'Reading the price list…'), 20000);
+      f.text().then(function (txt) {
+        var rows = PP.parsePriceListHtml(txt);
+        if (!rows || !rows.length) { toast(T('認唔到呢個價目表格式（要 APAC USD price list 匯出檔）', 'Not a recognised price list (use the APAC USD price list export)'), 7000); return; }
+        PL.rows = rows; PL.meta = { name: f.name, date: todayIso() }; PL.idx = null;
+        IDB.set('pl', { rows: rows, meta: PL.meta });
+        toast(T('已載入價目表：', 'Price list loaded: ') + rows.length.toLocaleString() + T(' 個料號', ' parts'));
+        renderView();
+      }).catch(function (err) { toast(String(err && err.message || err), 7000); });
+      return;
+    }
+    if (t.dataset.pp) {
+      var k = t.dataset.pp;
+      S.prep[k] = t.value;
+      savePrep(); return renderView();
+    }
+    if (t.dataset.ppl) {
+      var a = t.dataset.ppl.split('|'), line = S.prep.lines.filter(function (l) { return l.part; })[+a[1]];
+      if (!line) return;
+      var v = t.value.replace(/[,\s$]/g, '');
+      line[a[0]] = a[0] === 'qty' ? (v === '' || isNaN(+v) ? null : +v) : v;
+      savePrep(); return renderView();
+    }
+    if (t.dataset.ppf) { S.prep.f[t.dataset.ppf] = t.value; savePrep(); return renderView(); }
+    if (t.dataset.ppm) { S.prep.f[t.dataset.ppm] = t.value.replace('%', ''); savePrep(); return renderView(); }
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' && e.target.id === 'ppAdd') { e.preventDefault(); prepAddPart(e.target.value); }
+    if (e.key === 'Enter' && (e.ctrlKey || e.metaKey) && e.target.id === 'ppEmail') { S.prep.email = e.target.value; prepAnalyse(); }
+  });
+
+
   // ------------------------------------------------------------ side sheet
   function openSheet(acctKey, partNo) {
     var hist = (S.idx.byAcct[acctKey] || []).filter(function (r) { return r.part === partNo; });
@@ -1150,12 +1585,13 @@ svg.spark circle { fill: var(--spark); }
 
   // ------------------------------------------------------------ copy
   function copyTable() {
-    var head = ['Part', 'Family', T('分類', 'Category'), T('上次 PC', 'Last PC'), T('上次 PC 日期', 'Last PC date'), T('上次特價', 'Last price'), T('再之前特價', 'Price before'), T('變動', 'Change'), T('判斷', 'Decision'), T('原因', 'Reason'), T('建議加幅 %', 'Uplift %'), T('加幅來源', 'Uplift source'), T('建議特價', 'Suggested price'), T('最新牌價', 'Latest list'), 'Std disc %', T('標準淨價', 'Standard net')];
+    var head = ['Part', 'Family', T('分類', 'Category'), T('上次 PC', 'Last PC'), T('上次 PC 日期', 'Last PC date'), T('上次特價', 'Last price'), T('再之前特價', 'Price before'), T('變動', 'Change'), T('判斷', 'Decision'), T('原因', 'Reason'), T('建議加幅 %', 'Uplift %'), T('加幅來源', 'Uplift source'), T('建議特價', 'Suggested price'), T('VAD 價（低）', 'VAD price (low)'), T('VAD 價（高）', 'VAD price (high)'), T('VAD 倍數', 'VAD factor'), T('最新牌價', 'Latest list'), 'Std disc %', T('標準淨價', 'Standard net')];
     var lines = [head].concat(S.cur.map(function (r) {
       return [r.part, r.info ? r.info.family : '', r.info ? CAT_LABEL[r.info.cat] : '', r.last ? r.last.pc : '', r.last ? E.iso(r.last.created) : '',
         r.last ? r.last.unit : '', r.prev ? r.prev.unit : '', r.lift != null ? (r.lift * 100).toFixed(2) + '%' : '', STATE()[r.state].short,
         r.steps.map(function (x) { return stepText(x, true); }).join(T('；', '; ')),
         r.rate != null ? r.rate : '', r.rateSource === 'list' ? T('牌價變動', 'List price change') : r.rateSource === 'rule' ? T('規則', 'Rule') : r.rateSource === 'notice' ? evLabel(S.rules.notice.label) : r.rateSource === 'accum' ? evLabel(S.rules.accum.label) : r.rateSource === 'discount' ? T('跟上次 total discount', 'Last total discount') : '', r.suggested != null ? r.suggested : '',
+        (function () { var v = vadFor(r); return v.skip ? '' : v.lo; })(), (function () { var v = vadFor(r); return v.skip ? '' : v.hi; })(), (function () { var v = vadFor(r); return v.skip ? v.skip : v.label; })(),
         r.latest ? r.latest.list : '', r.latest && r.latest.stdDisc != null ? r.latest.stdDisc : '', r.newStdNet != null ? r.newStdNet : ''];
     }));
     var tsv = lines.map(function (l) { return l.join('\t'); }).join('\n');
@@ -1190,6 +1626,7 @@ svg.spark circle { fill: var(--spark); }
     if (t.id === 'demoBtn') { S.sample = true; setData(sampleRows(), { name: 'demo' }); S.acct = 'DEMO1'; S.tab = 'check'; return render(); }
     if (t.id === 'closeSheet') return closeSheet();
     if (t.id === 'copyBtn') return copyTable();
+    if (t.id === 'resetVad') { S.vad = JSON.parse(JSON.stringify(VAD_DEFAULT)); saveVad(); return renderView(); }
     if (t.dataset.jfill) return fillJustification(t.dataset.jfill);
     if (t.id === 'clearParts') { S.parts = ''; LS.set('zpc.parts', ''); return renderView(); }
     if (t.id === 'moreBtn') { S.limit = 1e9; return renderView(); }
@@ -1235,6 +1672,7 @@ svg.spark circle { fill: var(--spark); }
     }
     if (id === 'optMulti') { S.multiOnly = t.checked; LS.set('zpc.multiOnly', S.multiOnly); return renderView(); }
     if (id === 'optGranted') { S.onlyGranted = t.checked; LS.set('zpc.onlyGranted', S.onlyGranted); return renderView(); }
+    if (t.dataset && t.dataset.vad) { if (t.value !== '' && !isNaN(+t.value)) { S.vad[t.dataset.vad] = +t.value; saveVad(); } return; }
     if (id === 'rFrom') { S.rules.liftFrom = t.value; return saveRules(); }
     if (id === 'rThr') { S.rules.liftThreshold = t.value === '' ? 0 : +t.value; return saveRules(); }
     var ev = function (id) { return S.rules.events.filter(function (e) { return e.id === id; })[0]; };

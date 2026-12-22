@@ -5,3 +5,5 @@ data/
 *.xlsx
 *.csv
 node_modules/
+# Zebra price list (confidential pricing): never commit
+app/price-list.js
