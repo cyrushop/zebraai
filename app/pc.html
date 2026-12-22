@@ -458,7 +458,7 @@ svg.spark circle { fill: var(--spark); }
       (saved && saved.events || []).forEach(function (e) { if (e.id === 'e2026-03' && e.rates) delete e.rates.rfid15; });
     }
     if (saved) {
-      ['liftFrom', 'liftThreshold', 'includePending', 'events', 'rp', 'notice', 'accum'].forEach(function (k) { if (saved[k] !== undefined) r[k] = saved[k]; });
+      ['followDiscount', 'liftFrom', 'liftThreshold', 'includePending', 'events', 'rp', 'notice', 'accum'].forEach(function (k) { if (saved[k] !== undefined) r[k] = saved[k]; });
     }
     return r;
   }
@@ -785,8 +785,16 @@ svg.spark circle { fill: var(--spark); }
     var eff = latestEventDate();
     return !!(r.latest && eff && r.latest.date && r.latest.date < eff);
   }
+  // What the rules would have added, shown under a price that follows the total discount instead.
+  function ruleNote(r) {
+    if (r.ruleRate == null) return '';
+    return T('（規則原本 +', ' (rules said +') + r.ruleRate + T('%，已唔用）', '%, not used)');
+  }
   function rateHtml(r) {
     if (r.state === 'new') return '<span class="faint">—</span>';
+    if (r.rateSource === 'discount') return '<span class="big">' + (r.rate > 0 ? '+' : '') + r.rate + '%</span>' +
+      '<div class="sub">' + T('牌價變咗：跟上次 total discount ', 'List price changed: last total discount ') + pctPlain(r.keepDisc) + '</div>' +
+      (r.ruleRate != null ? '<div class="sub">' + esc(ruleNote(r)) + '</div>' : '');
     if (r.rate == null) return T('<span class="tag warn">冇 RP 規則</span>', '<span class="tag warn">No RP rule</span>');
     var src = r.rateSource === 'list' ? T('<div class="sub">冇規則，按牌價變動</div>', '<div class="sub">No rule; list price change</div>') + (listStale(r) ? T('<span class="tag warn">牌價資料舊，自己再查</span>', '<span class="tag warn">List price is old; check it</span>') : '') : '<div class="sub">' + (r.rateSource === 'accum' ? esc(evLabel(S.rules.accum.label)) : r.rateSource === 'notice' ? esc(evLabel(S.rules.notice.label)) : r.state === 'repeat' ? T('RP 加幅', 'RP uplift') : T('加價未轉嫁', 'Increase not passed on')) + '</div>';
     return '<span class="big">' + (r.rate > 0 ? '+' : '') + r.rate + '%</span>' + src;
@@ -961,7 +969,11 @@ svg.spark circle { fill: var(--spark); }
       '<label><span class="label">' + T('名稱', 'Name') + '</span><input type="text" id="aLabel" value="' + esc(ac.label) + '"></label>' +
       '<label><span class="label">' + T('由幾時起計', 'Measured since') + '</span><input type="date" id="aSince" value="' + esc(ac.since) + '"></label></div>' +
       '<div class="tablebox"><table><thead><tr><th>' + T('產品分類', 'Category') + '</th><th class="num">' + T('全年累計目標', 'Target for the year') + '</th></tr></thead><tbody>' + arows + '</tbody></table></div>';
-    return '<section class="rules">' + accum + notice +
+    var follow = '<div><h2>' + T('牌價變咗', 'When the list price changed') + '</h2>' +
+      '<label class="chk" style="display:flex;gap:8px;align-items:center;margin-top:6px"><input type="checkbox" id="rFollow"' + (R.followDiscount !== false ? ' checked' : '') + '> ' +
+      T('最新牌價同上次 PC 唔同 → 唔跟舊特價，用新牌價 × 上次 total discount（下面所有規則唔再計）', 'Latest list price differs from the last PC → no rise on the old special price; new list price at the last total discount (no rule below applies)') +
+      '</label><div class="small muted">' + T('例如上次牌價 $1,150、特價 $640（折扣 44.3%），新牌價 $1,322.50 → 建議 $736。', 'For example last list $1,150 at $640 (44.3% off), new list $1,322.50 → $736.') + '</div></div>';
+    return '<section class="rules">' + follow + accum + notice +
       T('<div><h2>點計</h2><ul class="small muted">', '<div><h2>How it works</h2><ul class="small muted">') +
       T('<li>用客戶 + 產品最近一張已批的 PC（「上次 PC」）做基準，逐個加價日檢查：</li>', '<li>The baseline is the newest approved PC for the customer and part (the "last PC"). Each price increase date is checked against it:</li>') +
       T('<li><b>上次 PC 喺加價日之前</b> → 呢次加價未轉嫁，加該欄 %。</li>', '<li><b>Last PC before the increase date</b> → the increase is not passed on yet, so the % in that column is added.</li>') +
@@ -1064,6 +1076,14 @@ svg.spark circle { fill: var(--spark); }
     });
     return 'Supplies, ' + a.since.slice(0, 4) + ' cumulative +' + res[0].steps[0].target + '%: ' + Object.keys(by).map(function (k) { return k + ' ' + by[k].join(', '); }).join('; ');
   }
+  // Parts whose list price changed: priced at the last PC's total discount on the new list price.
+  function discountStatement(parts) {
+    var res = E.customerParts(S.idx, S.acct, S.rules, parts).filter(function (r) { return r.rateSource === 'discount'; });
+    if (!res.length) return '';
+    return 'New list price, same total discount as the last PC: ' + res.map(function (r) {
+      return (r.info ? r.info.family : r.part) + ' ' + (r.rate > 0 ? '+' : '') + r.rate + '% (' + (r.keepDisc * 100).toFixed(1) + '% off)';
+    }).filter(function (x, i, a) { return a.indexOf(x) === i; }).join(', ');
+  }
   function noticeParts(d) {
     var parts = E.parsePartList(S.parts);
     if (!parts.length && d.lp.last) {
@@ -1075,7 +1095,7 @@ svg.spark circle { fill: var(--spark); }
   function fillJustification(mode) {
     var d = prefillData();
     if (!d || !window.PCJUI) return;
-    var f = d.fields, note = [noticeStatement(d), accumStatement(d, noticeParts(d))].filter(Boolean).join('; ');
+    var f = d.fields, note = [discountStatement(noticeParts(d)), noticeStatement(d), accumStatement(d, noticeParts(d))].filter(Boolean).join('; ');
     var prevPc = d.lp.last ? d.lp.last.pc : '';
     window.PCJUI.fill({ mode: mode, previousPc: prevPc && note && mode === 'repeat' ? prevPc + '; ' + note : prevPc, contact: f.contact,
       distMargin: f.distMargin, resellerMargin: f.resellerMargin, zebraProduct: mode === 'new' ? d.products : '', demand: f.demand,
@@ -1097,6 +1117,8 @@ svg.spark circle { fill: var(--spark); }
       h += '<div class="reco"><div><span class="st ' + res.state + '">' + STATE()[res.state].label + '</span></div>' +
         (res.steps.length ? '<ul class="steps">' + res.steps.map(function (x) { return '<li>' + esc(stepText(x)) + '</li>'; }).join('') + '</ul>' : '') +
         (res.cat === 'emc' ? T('<div class="small muted">EMC 正常加 15%；如果 margin 夠可以加少啲，margin 數據要問 Kevin。</div>', '<div class="small muted">EMC is normally +15%; less if the margin allows. Ask Kevin for the margin.</div>') : '') +
+        (res.rateSource === 'discount' ? '<div class="small"><b>' + T('牌價變咗', 'List price changed') + '</b>' + T('：上次 PC 牌價 ', ': last PC at list ') + usd(res.last.list) +
+          T('，而家 ', ', now ') + usd(res.latest.list) + T('。唔跟舊特價，跟返上次 total discount ', '. Priced at the last total discount of ') + pctPlain(res.keepDisc) + T(' 計', ' instead of the old special price') + esc(ruleNote(res)) + T('。', '.') + '</div>' : '') +
         (res.rate != null ? T('<div>建議加 <b>', '<div>Suggested uplift <b>') + (res.rate > 0 ? '+' : '') + res.rate + '%</b>' + (res.rateSource === 'list' ? T('（冇規則，按牌價變動）', ' (no rule; list price change)') : '') +
           T('：', ': ') + usd(res.last.unit) + ' → <b>' + usd(res.suggested) + '</b>' + (res.cumulative != null ? T('，比 ', ', since ') + fmtDs(res.cumulativeBase.created) + T(' 的 ', ' at ') + usd(res.cumulativeBase.unit) + T(' 累計 ', ': total ') + pctS(res.cumulative) : '') + '</div>' : T('<div>呢個分類冇規則，亦冇牌價變動資料。</div>', '<div>No rule for this category and no list price change.</div>')) +
         (res.newStdNet != null ? T('<div class="small">新標準淨價 ', '<div class="small">New standard net ') + usd(res.newStdNet) + T('（牌價 ', ' (list ') + usd(res.latest.list) + ' × (1 − ' + res.latest.stdDisc + T('%)）', '%))') +
@@ -1133,7 +1155,7 @@ svg.spark circle { fill: var(--spark); }
       return [r.part, r.info ? r.info.family : '', r.info ? CAT_LABEL[r.info.cat] : '', r.last ? r.last.pc : '', r.last ? E.iso(r.last.created) : '',
         r.last ? r.last.unit : '', r.prev ? r.prev.unit : '', r.lift != null ? (r.lift * 100).toFixed(2) + '%' : '', STATE()[r.state].short,
         r.steps.map(function (x) { return stepText(x, true); }).join(T('；', '; ')),
-        r.rate != null ? r.rate : '', r.rateSource === 'list' ? T('牌價變動', 'List price change') : r.rateSource === 'rule' ? T('規則', 'Rule') : r.rateSource === 'notice' ? evLabel(S.rules.notice.label) : r.rateSource === 'accum' ? evLabel(S.rules.accum.label) : '', r.suggested != null ? r.suggested : '',
+        r.rate != null ? r.rate : '', r.rateSource === 'list' ? T('牌價變動', 'List price change') : r.rateSource === 'rule' ? T('規則', 'Rule') : r.rateSource === 'notice' ? evLabel(S.rules.notice.label) : r.rateSource === 'accum' ? evLabel(S.rules.accum.label) : r.rateSource === 'discount' ? T('跟上次 total discount', 'Last total discount') : '', r.suggested != null ? r.suggested : '',
         r.latest ? r.latest.list : '', r.latest && r.latest.stdDisc != null ? r.latest.stdDisc : '', r.newStdNet != null ? r.newStdNet : ''];
     }));
     var tsv = lines.map(function (l) { return l.join('\t'); }).join('\n');
@@ -1227,6 +1249,7 @@ svg.spark circle { fill: var(--spark); }
       saveRules();
       return k2[1] === 'date' ? renderView() : undefined;
     }
+    if (id === 'rFollow') { S.rules.followDiscount = t.checked; saveRules(); return; }
     if (t.dataset.arate) {
       S.rules.accum = S.rules.accum || { label: '', since: '', rates: {} };
       if (t.value === '') delete S.rules.accum.rates[t.dataset.arate]; else S.rules.accum.rates[t.dataset.arate] = +t.value;

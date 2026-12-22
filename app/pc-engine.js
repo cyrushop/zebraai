@@ -101,6 +101,9 @@
    * then uses the list-price change since the last PC.
    */
   var DEFAULT_RULES = {
+    // When the latest list price differs from the last PC's, keep the last PC's total discount on the new list
+    // price instead of raising the old special price (rates below then do not apply).
+    followDiscount: true,
     liftFrom: '2026-01-01',
     liftThreshold: 0.5,
     includePending: false,
@@ -301,9 +304,9 @@
     res.listChange = res.latest ? pct(res.latest.list, last.list) : null;
 
     var ar = accumRate(rules, cat);
-    if (ar != null) return finish(res, applyAccum(res, granted, rules.accum, ar), rp);
+    if (ar != null) return finish(res, applyAccum(res, granted, rules.accum, ar), rp, rules.followDiscount !== false);
     var nr = noticeRate(rules, cat);
-    if (nr) return finish(res, applyNotice(res, granted, rules.notice, nr, thr), rp);
+    if (nr) return finish(res, applyNotice(res, granted, rules.notice, nr, thr), rp, rules.followDiscount !== false);
 
     var evs = eventsFor(rules, cat), lastDone = null, pending = [];
     evs.forEach(function (e) {
@@ -325,7 +328,7 @@
       else res.steps.push({ event: e, kind: 'pending', rate: e.rate });
     });
 
-    return finish(res, evs, rp);
+    return finish(res, evs, rp, rules.followDiscount !== false);
   }
 
   // The notice's rates for a category, or null when the notice does not cover it.
@@ -390,7 +393,7 @@
   }
 
   // Rate, state and suggested price from the steps.
-  function finish(res, evs, rp) {
+  function finish(res, evs, rp, follow) {
     var last = res.last;
     var notice = res.steps.filter(function (x) { return x.notice; })[0], accum = res.steps.filter(function (x) { return x.accum; })[0];
     var adds = res.steps.filter(function (x) { return x.kind === 'notRaised' || x.kind === 'pending' || x.kind === 'early'; });
@@ -419,8 +422,18 @@
       res.rate = res.listChange != null ? round2(Math.max(0, res.listChange) * 100) : null;
       res.rateSource = res.rate != null ? 'list' : null;
     }
-    if (res.rate != null) {
+    // List price changed since the last PC: same total discount on the new list price.
+    if (follow && res.latest && res.latest.list && last.list && last.unit != null && Math.abs(res.latest.list / last.list - 1) > 0.001) {
+      res.ruleRate = res.rate;
+      res.ruleSource = res.rateSource;
+      res.keepDisc = 1 - last.unit / last.list;
+      res.rate = round2((res.latest.list / last.list - 1) * 100);
+      res.rateSource = 'discount';
+      res.suggested = round2(res.latest.list * (1 - res.keepDisc));
+    } else if (res.rate != null) {
       res.suggested = round2(last.unit * (1 + res.rate / 100));
+    }
+    if (res.rate != null) {
       // Total rise against the price before the earliest raise we credited.
       var base = null;
       res.steps.forEach(function (x) {

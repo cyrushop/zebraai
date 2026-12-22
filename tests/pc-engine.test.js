@@ -90,7 +90,8 @@ assert.strictEqual(tw.accounts.length, 1, 'region subset indexes on its own');
 assert.strictEqual(tw.latestList['ZD421-X'].list, 515, 'list price comes from every region');
 assert.strictEqual(E.buildIndex(rows.filter(x => x.region === 'Taiwan')).latestList['ZD421-X'], undefined);
 // The increase-date tests below run without the November notice; it has its own tests further down.
-const R = Object.assign({}, E.DEFAULT_RULES, { notice: null });
+// They also keep pricing on the old special price: the "same total discount" rule has its own tests.
+const R = Object.assign({}, E.DEFAULT_RULES, { notice: null, accum: null, followDiscount: false });
 const get = (acct, p, rules) => E.assess(idx, (idx.byAcct[acct] || []).filter(r => r.part === p), rules || R, p);
 
 // categories
@@ -171,7 +172,7 @@ r = get('100', 'TC53-X', Object.assign({}, R, { events: [], rp: {} }));
 assert.strictEqual(r.state, 'norule');
 
 // November 2026 notice: EMC 30% / 15%, AIT 5% / 2%, ADC 5% / 1%; since 2026-02-01, from 2026-11-26
-const N = E.DEFAULT_RULES;
+const N = Object.assign({}, E.DEFAULT_RULES, { followDiscount: false });
 const nrows = E.normPc({ name: 'n', headers: H, rows: [
   // EMC raised after February → +15%
   row(A, '10/01/2026', 'TC53-X', EMC, 1000, 600), row(A, '10/06/2026', 'TC53-X', EMC, 1150, 640),
@@ -219,7 +220,8 @@ const srows = E.normPc({ name: 's', headers: H, rows: [
   row(['500', 'Echo Ltd'], '01/03/2026', 'RIB-X', SUP, 20, 10)                                  // nothing before 2026 → +3%
 ].map(o => H.map(h => o[h] ?? null)) });
 const sidx = E.buildIndex(srows);
-const sget = acct => E.assess(sidx, (sidx.byAcct[acct] || []).filter(r => r.part === 'RIB-X'), E.DEFAULT_RULES, 'RIB-X');
+const SR = Object.assign({}, E.DEFAULT_RULES, { followDiscount: false });
+const sget = acct => E.assess(sidx, (sidx.byAcct[acct] || []).filter(r => r.part === 'RIB-X'), SR, 'RIB-X');
 assert.strictEqual(sidx.info['RIB-X'].cat, 'supplies');
 r = sget('100');
 assert.deepStrictEqual([r.steps[0].kind, r.rate, r.state, r.rateSource], ['accumPartial', 1.98, 'repeat', 'accum']);
@@ -230,6 +232,20 @@ assert.deepStrictEqual([sget('300').steps[0].kind, sget('300').rate, sget('300')
 assert.deepStrictEqual([sget('500').steps[0].kind, sget('500').rate], ['accumNoBase', 3]);
 // printers stay on the notice
 assert.strictEqual(E.assess(sidx, [], E.DEFAULT_RULES, 'RIB-X').state, 'new');
+
+// List price changed since the last PC → same total discount on the new list price, whatever the other rules say
+const D = E.DEFAULT_RULES;
+r = E.assess(nidx, (nidx.byAcct['100'] || []).filter(x => x.part === 'TC53-X'), D, 'TC53-X');   // last 640 at list 1150; newest list 1322.5
+assert.strictEqual(r.rateSource, 'discount');
+assert.ok(Math.abs(r.keepDisc - (1 - 640 / 1150)) < 1e-12);
+assert.strictEqual(r.suggested, 736);                 // 1322.5 × 640 / 1150
+assert.strictEqual(r.rate, 15);
+assert.strictEqual(r.ruleSource, 'notice');           // what the rules would have said is kept for reference
+assert.strictEqual(r.ruleRate, 15);
+r = E.assess(nidx, (nidx.byAcct['200'] || []).filter(x => x.part === 'TC53-X'), D, 'TC53-X');   // last PC already on the newest list
+assert.strictEqual(r.rateSource, 'notice', 'same list price → the rules apply');
+r = E.assess(sidx, (sidx.byAcct['100'] || []).filter(x => x.part === 'RIB-X'), D, 'RIB-X');      // supplies: list 20 → 20.6
+assert.deepStrictEqual([r.rateSource, r.rate, r.suggested], ['discount', 3, 10.4]);              // 20.6 × (1 − 49.5%) = 10.403
 
 // new part for the customer
 r = get('200', 'ZD421-X');
