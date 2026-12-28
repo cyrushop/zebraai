@@ -136,6 +136,8 @@ python3 -I tools/build_pc_check.py PC-Price-Check.html
 
 `PC-Price-Check.html` has the scripts inlined and loads nothing from the internet: no Google Fonts (system fonts instead) and no SheetJS, since the SFDC PC list is an HTML table the browser reads by itself. To read real `.xlsx` files too, add `--xlsx path/to/xlsx.full.min.js`. The file holds no customer data; the PC list is uploaded in the browser and stays there. Open it from disk, or host it as below.
 
+To open with a PC list already loaded, add `--pc Cyrus_PC_List-….xls` (the SFDC export). The list is built into the file, so that file holds customer data: never commit or share it. A list uploaded later in the same browser replaces the built-in one; the times are compared from the export's file name.
+
 ### Host on Google Cloud (private)
 
 Cloud Storage can serve the file only to signed-in Google accounts that you grant access, with no public bucket and no load balancer:

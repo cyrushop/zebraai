@@ -1762,8 +1762,25 @@ svg.spark circle { fill: var(--spark); }
 
   // ------------------------------------------------------------ boot
   render();
+  // Offline build with a PC list built in (tools/build_pc_check.py --pc): use it
+  // unless this browser holds a list loaded later.
+  function embeddedPc() {
+    try {
+      var el = document.getElementById('pcEmbed'), j = el ? JSON.parse(el.textContent) : null;
+      if (!j || !j.grid) return null;
+      var t = E.tableFromGrid(j.grid, j.name), rows = t ? E.normPc(t) : [];
+      return rows.length ? { rows: rows, meta: { name: j.name, loadedAt: j.loadedAt, raw: t.rows.length, builtIn: true } } : null;
+    } catch (e) { return null; }
+  }
   IDB.get('pc').then(function (saved) {
-    if (saved && saved.rows && saved.rows.length) setData(saved.rows, saved.meta);
+    var emb = embeddedPc();
+    var have = saved && saved.rows && saved.rows.length;
+    // The built-in time is local (from the export's file name); uploads are stored in UTC: compare as dates.
+    var t = function (m) { var x = m && m.loadedAt ? Date.parse(m.loadedAt) : NaN; return isNaN(x) ? 0 : x; };
+    if (emb && (!have || t(saved.meta) < t(emb.meta))) {
+      setData(emb.rows, emb.meta);
+      IDB.set('pc', emb);
+    } else if (have) setData(saved.rows, saved.meta);
   });
 })();
 </script>
